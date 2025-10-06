@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"pookemon.affichage"},{"l":"pookemon.joueurs"},{"l":"pookemon.partie"},{"l":"pookemon.plateau"},{"l":"pookemon.pokemon"},{"l":"pookemon.pokemon.elements"},{"l":"pookemon.pokemon.pouvoirs"}];updateSearchResults();

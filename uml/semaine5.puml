@@ -1,0 +1,272 @@
+@startuml
+'https://plantuml.com/class-diagram
+scale 1
+skinparam classFontStyle Bold
+skinparam defaultFontSize 20
+skinparam linetype curved
+skinparam shadowing true
+hide empty members
+skinparam groupInheritance 2
+
+class POOkemon
+{
+    + {static} main( args:String[] )
+}
+
+package UI {
+	package audio {
+		class Son {
+			-m_clip : Clip
+			+«Create» Son(filepath : String)
+			+setVolume(vol : Float)
+			+playSound()
+			+playLoop()
+			+stopSound()
+		}
+
+		class Volume {
+			+«Create» Volume()
+			+getVolume() : Float
+			+setVolume(volumeModifie : Float)
+		}
+	}
+
+	class Affichage {
+		+{static} afficherEntete()
+		+{static} afficherInfoJoueur()
+		+{static} afficherTerrainUtilisateur(terrain : Terrain)
+		+{static} afficherTerrainOrdinateur(terrain : Terrain)
+		+{static} afficherTerrainTotal(tOrdi : Terrain, tHumain : Terrain)
+		+{static} afficherCartes()
+		+{static} afficherMain(hand : Hand)
+		+{static} afficherLigneDeCommande()
+		+{static} afficherGameOver()
+	}
+}
+
+package partie {
+	class Tour {
+		-m_numTour : Integer
+		+«Create» Tour(tour : Integer, joueur : Joueur)
+		+getNumTour() : Integer
+		+getJoueurTour() : Joueur
+		+faireTour()
+		+toString() : String {redefines}
+	}
+
+	class Partie {
+		+«Create» Partie()
+		+getJoueurs() : Joueur[*]
+		+getTours() : Tour[*]
+		+getGagnant() : Joueur
+		+toString() : String {redefines}
+	}
+}
+
+package joueurs {
+	abstract class Joueur {
+	    +getPioche() : Pioche
+		+getHand() : Hand
+		+getTerrain() : Terrain
+		+getDefausse() : Defausse
+		+getAdversaire() : other
+		+setAdversaire(adversaire : other)
+		+piocher()
+		+{abstract} remplirTerrain()
+		+{abstract} exercerPouvoir()
+		+{abstract} jouer()
+	}
+
+	class Utilisateur extends Joueur {
+		-m_nom : String
+		+«Create» Utilisateur(nom : String)
+		+toString() : String {redefines}
+		+exercerPouvoir() {redefines}
+		+consulterEffetPouvoir() : String
+		+jouer() {redefines}
+	}
+
+	class Ordinateur extends Joueur {
+		+«Create» Ordinateur()
+		+toString() : String {redefines}
+		+remplirTerrain() {redefines}
+		+exercerPouvoir() {redefines}
+		+jouer() {redefines}
+	}
+}
+
+package plateau {
+	class Hand {
+		+«Create» Hand()
+        +getArray() : Pokemon[*]
+		+getPokemon(index : Integer) : Pokemon
+		+setPokemon(pokemon : Pokemon)
+		+retirerPokemon(index : Integer)
+		+retirerPokemon(nomPokemon : String)
+		+toStringBuilder() : StringBuilder
+	}
+
+	class Terrain {
+		+«Create» Terrain()
+		+getArray() : Pokemon[*]
+		+getOccupant(index : Integer) : Pokemon
+		+setOccupant(index : Integer, pokemon : Pokemon)
+		+toStringBuilder() : StringBuilder
+		+nbPlaceVide() : Integer
+		+emplacementToArray(i : Integer) : String[*]
+	}
+
+	class Pioche {
+		+«Create» Pioche()
+		+getStack() : Pokemon[*]
+	}
+
+	class Defausse {
+		+«Create» Defausse()
+		+getArray() : Pokemon[*]
+		+setDefausse(pokemon : Pokemon)
+	}
+}
+
+package pokemon {
+	class Pokemon {
+		-m_nom : String
+		-m_pv : Integer
+		-m_pvInitial : Integer
+		-m_valAttaque : Integer
+		+«Create» Pokemon(numero : Integer, feu : Feu, eau : Eau, terre : Terre, air : Air)
+		+{static} obtenirPokedex() : String[[*]]
+		+{static} getRecordFromLine(line : String) : String[*]
+		+getNom() : String
+		+getPv() : Integer
+		+setPv(nvPV : Integer)
+		+getPvInitial() : Integer
+		+getValAttaque() : Integer
+		+setValAttaque(nvValAttaque : Integer)
+		+getElement() : Element
+		+getPouvoir() : Pouvoir
+		+getMaitre() : Joueur
+		+toString() : String {redefines}
+		+equals(obj : Object) : Boolean {redefines}
+		+attaquer(other : Pokemon)
+	}
+
+	package elements {
+		abstract class Element {
+			+getAvantageSur() : Element
+			+setAvantageSur(other : Element)
+			+{abstract} toString() : String
+			+equals(other : Element) : Boolean
+		}
+
+		class Eau extends Element {
+			+«Create» Eau()
+			+toString() : String {implements}
+		}
+
+		class Terre extends Element {
+			+«Create» Terre()
+			+toString() : String {implements}
+		}
+
+		class Air extends Element {
+			+«Create» Air()
+			+toString() : String {redefines}
+		}
+
+		class Feu extends Element {
+			+«Create» Feu()
+			+toString() : String {implements}
+		}
+	}
+
+	package pouvoirs {
+		abstract class Pouvoir {
+			-m_nom : String
+			+getUtilisation() : Utilisation
+			+getNomPouvoir() : String
+			+toString() : String {redefines}
+			+{abstract} activerEffet(j : Joueur, p : Pokemon)
+		}
+
+		class SoinTotal extends Pouvoir {
+			+«Create» SoinTotal()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		class SoinSimple extends Pouvoir {
+			+«Create» SoinSimple()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		class SoinDeZone extends Pouvoir {
+			+«Create» SoinDeZone()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		class SoinPermanent extends Pouvoir {
+			+«Create» SoinPermanent()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		class Resistance extends Pouvoir {
+			+«Create» Resistance()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		class FerveurGuerriere extends Pouvoir {
+			+«Create» FerveurGuerriere()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		class Peur extends Pouvoir {
+			+«Create» Peur()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		class Berserk extends Pouvoir {
+			+«Create» Berserk()
+			+activerEffet(j : Joueur, p : Pokemon) {redefines}
+		}
+
+		enum Utilisation {
+			ONCE
+			MULT
+		}
+	}
+}
+
+
+Partie "1" *-> "\n\n\n*\n -m_tours" Tour
+Partie "1" *--> "2\n -m_joueurs" Joueur
+Tour "1" *--> "1\n -m_joueurTour" Joueur
+POOkemon ..> Partie : « uses »
+POOkemon .> Affichage : « uses »
+Affichage .> Son : « uses »
+
+Son "1" *-> "\n\n\n1\n -m_volume" Volume
+
+Joueur "1" *--> "1\n #m_pioche" Pioche
+Joueur "1" *--> "1\n #m_hand" Hand
+Joueur "1" *--> "1\n #m_terrain" Terrain
+Joueur "1" *--> "1\n #m_defausse" Defausse
+Joueur "1" *----> "     1\n      -m_adversaire" Joueur
+
+'Pioche <. Hand : « cartes de »
+'Hand <. Terrain : « cartes de »
+'Terrain <. Defausse : « cartes de »
+
+Pioche "1" *----> "0..21\n m_pokemons" Pokemon
+Hand "1" *----> "0..5\n -m_pokemons" Pokemon
+Terrain "1" *----> "0..3\n -m_pokemons" Pokemon
+Defausse "1" *----> "0..21\n -m_pokemons" Pokemon
+
+Pokemon "1" *-> "1\n -m_element" Element
+Element o-> "1\n #m_avantageSur" Element
+
+Pokemon "1" *---> "1\n -m_pouvoir" Pouvoir
+Joueur "1" o--> "0..21\n #m_maitre" Pokemon
+Pouvoir "1" *-> "1\n -m_utilisation" Utilisation
+Joueur --> Pouvoir : « exerce le pouvoir »
+
+@enduml
